@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!--
+  ============================================================================
+  LANDSCAPE 16:9 CONFERENCE POSTER  (battle-tested on an ICML paper)
+  ----------------------------------------------------------------------------
+  WHY THIS FILE EXISTS: a wide 16:9 poster (used when an upload caps pixels,
+  e.g. <=5120x2880) needs a 3-column "Discovery -> Method -> Results" flow.
+  This template already encodes every layout fix that took many revisions to
+  get right (image-overflow, equal-height figure rows, tight card shadows,
+  compact header). DO NOT re-derive them — fill placeholders and render.
+
+  HOW TO USE
+  1. Copy this file into your working dir (keep originals clean).
+  2. Replace every {{...}} placeholder with the paper's real content.
+  3. Put cropped figures in ./img/ and reference them relatively (img/figN.png).
+  4. Swap the :root brand colors (default = institution purple+gold "3+1").
+  5. Render:  $PY scripts/render.py poster.html out/poster.png --width 2560 --height 1440 --scale 2
+              $PY scripts/render.py poster.html out/poster.pdf --pdf
+     (width*scale = your pixel cap; everything uses cqw so any size renders
+      identically.)
+
+  PROVEN RULES baked in (see comments inline):
+   - figure-in-fixed-card -> use .figbox + .imgwrap (max-w/h:100%), NEVER
+     width:100%;height:auto in a flex card (it overflows the card).
+   - two side-by-side figs equal height -> column flex ratio ~= ratio of their
+     (w/h); add align-items:flex-start; give captions the same #lines.
+   - figure content touching its frame -> needs inner padding on the img.
+   - uneven card gray across columns -> use a TIGHT box-shadow blur radius so it
+     doesn't bleed into the narrow gutters.
+   - header MUST be one line: white-space:nowrap title + inline affils; put any
+     TL;DR in the full-width strip below, not a tall sidebar.
+  ============================================================================
+-->
+<style>
+  /* ===== 16:9 landscape poster. Renders at any size via cqw units ===== */
+  @page { size: 1600px 900px; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1600px; height:900px; }
+  :root{
+    /* "3 main + 1 accent" — default = a neutral academic deep blue + one gold
+       accent. Swap these to the paper's institution brand (see assets/palettes.md). */
+    --purple:#28406b;      /* primary brand */
+    --purple-2:#3a5a8c;
+    --purple-soft:#ecf0f7;
+    --gold:#B7913F;        /* the single accent — use on ONE focal element */
+    --gold-soft:#FBF4E4;
+    --ink:#23202b;
+    --muted:#5d5763;
+    --line:#e7dfe6;
+    --bg:#ffffff;
+    --card:#ffffff;
+    --blue:#2f6fb0;        /* optional secondary tints for sub-sections */
+    --teal:#1b8a7a;
+  }
+  body{
+    background:
+      radial-gradient(1200px 480px at 100% -8%, var(--gold-soft) 0%, rgba(251,244,228,0) 60%),
+      radial-gradient(1100px 520px at -6% 108%, var(--purple-soft) 0%, rgba(244,233,239,0) 60%),
+      #ffffff;
+    font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif;
+    color:var(--ink);
+    container-type:size;
+    display:flex; flex-direction:column;
+    padding:2.0cqw 2.2cqw 1.8cqw;
+  }
+  /* ---------- HEADER (must stay ONE line) ---------- */
+  header{
+    display:flex; align-items:center; gap:1.6cqw;
+    border-bottom:0.28cqw solid var(--purple);
+    padding-bottom:1.1cqw;
+  }
+  .logos{ display:flex; align-items:center; gap:1.2cqw; flex:0 0 auto; }
+  .logos img{ width:auto; display:block; }
+  .logo-a{ height:5.0cqw; }   /* tune per logo so multiple logos look optically equal */
+  .logo-b{ height:5.2cqw; }
+  .head-mid{ flex:1 1 auto; }
+  .venue{
+    display:inline-block; font-size:0.92cqw; font-weight:700; letter-spacing:0.18em;
+    color:#fff; background:var(--purple); padding:0.28cqw 0.7cqw; border-radius:0.3cqw;
+    text-transform:uppercase; margin-bottom:0.5cqw;
+  }
+  h1{
+    font-size:2.05cqw; line-height:1.08; font-weight:800; color:var(--purple);
+    letter-spacing:-0.015em; white-space:nowrap;   /* one-line title; shrink font if it wraps */
+  }
+  .authors{ margin-top:0.5cqw; font-size:0.98cqw; color:var(--ink); font-weight:600;}
+  .authors sup{ color:var(--gold); font-weight:800; }
+  .affil{ font-size:0.8cqw; color:var(--muted); font-weight:500; }
+  .affil sup{ color:var(--gold); font-weight:700; }
+  /* slim full-width TL;DR strip under the header (NOT a tall header sidebar) */
+  .tldr-strip{
+    display:flex; align-items:center; gap:1.0cqw;
+    background:linear-gradient(135deg,var(--purple),var(--purple-2));
+    color:#fff; border-radius:0.7cqw; padding:0.6cqw 1.1cqw;
+    margin-top:0.85cqw; box-shadow:0 0.4cqw 1.1cqw rgba(110,30,69,0.18);
+  }
+  .tldr-strip .k{ font-size:1.0cqw; letter-spacing:0.16em; font-weight:800; color:var(--gold-soft);
+    text-transform:uppercase; flex:0 0 auto; padding-right:1.0cqw;
+    border-right:0.14cqw solid rgba(255,255,255,0.32); }
+  .tldr-strip .v{ font-size:0.96cqw; line-height:1.32; font-weight:600; }
+  .tldr-strip .v b{ color:#FCE9C0; font-weight:800; }
+
+  /* ---------- BODY GRID (3 columns: Discovery / Method / Results) ---------- */
+  main{
+    flex:1 1 auto; display:grid;
+    grid-template-columns: 0.95fr 1.28fr 1.05fr;   /* tune per content density */
+    gap:1.1cqw; padding-top:0.85cqw; min-height:0;
+  }
+  .col{ display:flex; flex-direction:column; gap:0.8cqw; min-height:0; }
+  .card{
+    background:var(--card); border:0.1cqw solid var(--line);
+    border-radius:0.85cqw; padding:0.95cqw 1.05cqw;
+    /* TIGHT shadow: small blur radius so it does NOT bleed into the gutters
+       (a soft/large blur makes adjacent cards' shadows stack and read darker). */
+    box-shadow:0 0.18cqw 0.45cqw rgba(35,32,43,0.06);
+    display:flex; flex-direction:column;
+  }
+  .card.grow{ flex:1 1 auto; min-height:0; }   /* card that should absorb leftover height */
+  .sec{ display:flex; align-items:center; gap:0.6cqw; margin-bottom:0.7cqw;}
+  .sec .num{
+    width:1.85cqw; height:1.85cqw; flex:0 0 auto; border-radius:0.45cqw;
+    background:var(--purple); color:#fff; font-weight:800; font-size:1.0cqw;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sec h2{ font-size:1.18cqw; font-weight:800; color:var(--purple); line-height:1.05;}
+  p,li{ font-size:0.86cqw; line-height:1.42; color:var(--ink); }
+  .muted{ color:var(--muted); }
+  ul{ padding-left:1.05cqw; display:flex; flex-direction:column; gap:0.34cqw;}
+  li::marker{ color:var(--gold); }
+  b.hl{ color:var(--purple); }
+  .pill{ display:inline-block; background:var(--purple-soft); color:var(--purple);
+    font-weight:700; padding:0.04cqw 0.42cqw; border-radius:0.28cqw; font-size:0.82cqw;}
+
+  /* ---- FIGURE INSIDE A COLUMN ----
+     .fig (width:100%;height:auto) is fine ONLY for a figure at the BOTTOM of a
+     column with figure{margin-top:auto} — it fills the column width at natural
+     ratio. In a FIXED-HEIGHT card use .figbox/.imgwrap instead (see below). */
+  figure{ margin-top:auto; min-height:0; }
+  .fig{
+    width:100%; height:auto; display:block; padding:0.45cqw;   /* inner padding so plot doesn't touch frame */
+    border-radius:0.5cqw; border:0.08cqw solid var(--line);
+    background:#fff;
+  }
+  figcaption{ font-size:0.72cqw; color:var(--muted); margin-top:0.4cqw; line-height:1.3; flex:0 0 auto;}
+
+  /* ---- image fit inside a flexible box: scales to fit, NEVER overflows/overlaps ---- */
+  .imgwrap{ flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; }
+  .imgwrap img{ max-width:100%; max-height:100%; width:auto; height:auto; display:block; padding:0.45cqw;
+    border-radius:0.5cqw; border:0.08cqw solid var(--line); background:#fff; }
+  .figbox{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-top:0.45cqw; }
+  .figbox figcaption{ flex:0 0 auto; }
+  /* TWO-FIGURE EQUAL-HEIGHT ROW. If fig A is wide-flat and fig B near-square,
+     set the column flex ratio ~= (w/h)_A : (w/h)_B so both render the SAME
+     height. align-items:flex-start lines up their top edges; give both captions
+     the same #lines so bottoms line up too. (example below: 2.6:1) */
+  .ttsrow{ display:flex; gap:0.8cqw; flex:1 1 auto; min-height:0; margin-top:0.15cqw; align-items:flex-start; }
+  .ttsrow figure{ display:flex; flex-direction:column; min-height:0; margin-top:0; }
+  .ttsrow .fA{ flex:2.6 1 0; }   /* wide-flat figure */
+  .ttsrow .fB{ flex:1 1 0; }     /* near-square figure */
+  .ttsrow figcaption{ flex:0 0 auto; }
+
+  /* two key-property chips */
+  .props{ display:flex; gap:0.7cqw; margin:0.2cqw 0 0.6cqw;}
+  .prop{ flex:1; border-radius:0.55cqw; padding:0.6cqw 0.7cqw; border:0.1cqw solid var(--line);}
+  .prop.r{ background:var(--gold-soft); border-color:#ecd9ab;}
+  .prop.d{ background:var(--purple-soft); border-color:#ecd5e2;}
+  .prop .t{ font-size:0.9cqw; font-weight:800; color:var(--purple);}
+  .prop.r .t{ color:#8a6a1e;}
+  .prop .s{ font-size:0.76cqw; color:var(--muted); line-height:1.32; margin-top:0.2cqw;}
+
+  /* big results metric callouts */
+  .metrics{ display:flex; gap:0.75cqw; margin-bottom:0.7cqw;}
+  .metric{ flex:1; text-align:center; background:var(--purple-soft);
+    border-radius:0.6cqw; padding:0.7cqw 0.4cqw; border:0.1cqw solid #ecd5e2;}
+  .metric .big{ font-size:1.95cqw; font-weight:800; color:var(--purple); line-height:1;}
+  .metric .big .u{ font-size:0.95cqw; font-weight:700;}
+  .metric .lab{ font-size:0.72cqw; color:var(--muted); margin-top:0.28cqw; line-height:1.2;}
+  .metric.gold{ background:var(--gold-soft); border-color:#ecd9ab;}
+  .metric.gold .big{ color:#8a6a1e;}
+
+  /* small comparison table (highlight the "Ours" row in the accent) */
+  table{ width:100%; border-collapse:collapse; font-size:0.74cqw; margin-top:0.1cqw;}
+  th,td{ padding:0.22cqw 0.35cqw; text-align:center; border-bottom:0.08cqw solid var(--line);}
+  th{ color:var(--purple); font-weight:800; border-bottom:0.14cqw solid var(--purple); font-size:0.72cqw;}
+  td.m{ text-align:left; color:var(--muted); font-weight:600;}
+  td .dn{ color:var(--teal); font-weight:700; }
+  tr.ours td{ background:var(--gold-soft); font-weight:800; color:#6a4e14;}
+  tr.ours td.m{ color:var(--purple);}
+  tr.ours td .dn{ color:#1b6e62; }
+  .subhead{ font-size:0.78cqw; font-weight:800; color:var(--purple); letter-spacing:0.02em;
+    display:flex; align-items:center; gap:0.45cqw; margin-bottom:0.42cqw;}
+  .subhead .dot{ width:0.95cqw; height:0.95cqw; border-radius:0.22cqw; flex:0 0 auto;}
+  .subhead .dot.a{ background:var(--blue); }
+  .subhead .dot.b{ background:var(--teal); }
+  .tnote{ font-size:0.7cqw; color:var(--muted); margin:0.3cqw 0 0.1cqw; line-height:1.25;}
+
+  /* two-column mechanism explainer under a wide figure (fills a tall slot with
+     faithful structured text instead of stretching the image) */
+  .mech{ display:flex; gap:0.7cqw; margin-top:0.55cqw; flex:0 0 auto;}
+  .mech-item{ flex:1; border-radius:0.55cqw; padding:0.55cqw 0.68cqw; border:0.1cqw solid var(--line);
+    border-top:0.32cqw solid var(--line);}
+  .mech-item.a{ background:#f1f6fb; border-color:#cfe0f0; border-top-color:var(--blue);}
+  .mech-item.b{ background:#eef8f5; border-color:#cfe9e2; border-top-color:var(--teal);}
+  .mech-item .mt{ font-size:0.82cqw; font-weight:800; line-height:1.1;}
+  .mech-item.a .mt{ color:var(--blue);}
+  .mech-item.b .mt{ color:var(--teal);}
+  .mech-item .ms{ font-size:0.72cqw; color:var(--muted); line-height:1.32; margin-top:0.22cqw;}
+  .mech-item .ms b{ color:var(--ink); font-weight:700;}
+
+  /* small takeaway bar under a figure row */
+  .figbar{ display:flex; align-items:center; gap:0.5cqw; flex:0 0 auto;
+    background:var(--purple-soft); border-radius:0.5cqw; padding:0.45cqw 0.7cqw; margin-top:0.5cqw;
+    border-left:0.32cqw solid var(--purple);}
+  .figbar .fb-ic{ font-size:0.95cqw; line-height:1; flex:0 0 auto;}
+  .figbar span{ font-size:0.76cqw; line-height:1.3; color:var(--ink);}
+  .figbar b{ color:var(--purple); font-weight:800;}
+
+  footer{
+    margin-top:0.7cqw; padding-top:0.6cqw; border-top:0.1cqw solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:0.78cqw; color:var(--muted);
+  }
+  footer .takeaway{ color:var(--purple); font-weight:800; font-size:0.92cqw;}
+  footer .takeaway b{ color:var(--gold); }
+
+  /* highlighted "key finding" callout (gold accent) */
+  .keyfind{
+    display:flex; align-items:center; gap:0.6cqw;
+    background:linear-gradient(135deg,var(--gold-soft),#fff);
+    border:0.1cqw solid #ecd9ab; border-left:0.4cqw solid var(--gold);
+    border-radius:0.55cqw; padding:0.65cqw 0.8cqw; margin-bottom:0.7cqw;
+  }
+  .keyfind .kf-ico{ font-size:1.4cqw; line-height:1; }
+  .keyfind span{ font-size:0.84cqw; line-height:1.35; color:var(--ink); }
+  .keyfind b{ color:var(--purple); font-weight:800; }
+</style>
+</head>
+<body>
+
+  <header>
+    <!-- 1–2 institution logos. Pre-process each: white bg -> transparent + upscale
+         (see references/from_paper_pdf.md "Get the institution logo"). -->
+    <div class="logos">
+      <img class="logo-a" src="img/{{LOGO_A}}" alt="{{INST_A}}">
+      <!-- <img class="logo-b" src="img/{{LOGO_B}}" alt="{{INST_B}}"> -->
+    </div>
+    <div class="head-mid">
+      <span class="venue">{{VENUE}}</span>   <!-- e.g. ICML 2026 · Seoul, South Korea -->
+      <h1>{{TITLE}}</h1>                       <!-- keep to one line; shrink h1 font if it wraps -->
+      <div class="authors">
+        {{AUTHOR}} <sup>1</sup>&nbsp; {{AUTHOR}} <sup>2</sup>
+        &nbsp;<span class="affil"><sup>1</sup>{{AFFIL_1}} &nbsp;·&nbsp; <sup>2</sup>{{AFFIL_2}}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ONE-sentence TL;DR — the visual focus. Bold the 2–3 key terms. -->
+  <div class="tldr-strip">
+    <span class="k">TL;DR</span>
+    <span class="v">{{TLDR with <b>key terms</b> bolded}}</span>
+  </div>
+
+  <main>
+    <!-- ===== COLUMN 1: Discovery / Problem ===== -->
+    <div class="col">
+      <div class="card">
+        <div class="sec"><div class="num">1</div><h2>{{DISCOVERY_HEADING}}</h2></div>
+        <p>{{one short claim, paper wording verbatim}}</p>
+        <ul>
+          <li>{{point}}</li>
+          <li>{{point}}</li>
+          <li>{{point}}</li>
+        </ul>
+      </div>
+      <div class="card grow">
+        <div class="keyfind">
+          <span class="kf-ico">&#9889;</span>
+          <span>{{the single most striking number/finding, e.g. accuracy <b>&lt;20% &rarr; &gt;60%</b>}}</span>
+        </div>
+        <!-- hero figure (Fig.1 = the "discovery" plot), centered vertically -->
+        <figure style="margin-top:auto;margin-bottom:auto;">
+          <img class="fig" src="img/{{FIG1}}">
+          <figcaption>{{Fig.1 caption — faithful to the paper}}</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- ===== COLUMN 2: Method (uses .figbox so the pipeline fig never overflows) ===== -->
+    <div class="col">
+      <div class="card grow">
+        <div class="sec"><div class="num">2</div><h2>{{METHOD_HEADING}}</h2></div>
+        <p>{{method description; wrap a key term in}} <span class="pill">{{TERM}}</span> {{...}}</p>
+        <figure class="figbox">
+          <div class="imgwrap"><img src="img/{{FIG2_PIPELINE}}"></div>
+          <figcaption>{{pipeline caption}}</figcaption>
+        </figure>
+        <!-- fill the tall slot with faithful structured notes, don't stretch the image -->
+        <div class="mech">
+          <div class="mech-item a">
+            <div class="mt">{{SUBMETHOD_A}}</div>
+            <div class="ms">{{what it does, with a <b>key number</b>}}</div>
+          </div>
+          <div class="mech-item b">
+            <div class="mt">{{SUBMETHOD_B}}</div>
+            <div class="ms">{{what it does}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COLUMN 3: Results ===== -->
+    <div class="col">
+      <!-- Upper result block -->
+      <div class="card">
+        <div class="sec"><div class="num">3</div><h2>Results</h2></div>
+        <div class="subhead"><span class="dot a"></span>{{RESULT_A_LABEL}}</div>
+        <figure style="margin-top:0;">
+          <img class="fig" src="img/{{FIG3}}">
+          <figcaption style="margin-top:0.3cqw;">{{Fig.3 caption}}</figcaption>
+        </figure>
+        <table>
+          <tr><th>Method</th><th>{{M1}}&nbsp;↑</th><th>{{M2}}&nbsp;↓</th></tr>
+          <tr><td class="m">{{baseline}}</td><td>{{v}}</td><td>{{v}}</td></tr>
+          <tr><td class="m">{{baseline}}</td><td>{{v}}</td><td><span class="dn">{{−x%}}</span></td></tr>
+          <tr class="ours"><td class="m">{{Ours}}</td><td>{{v}}</td><td><span class="dn">{{−x%}}</span></td></tr>
+        </table>
+        <p class="tnote">{{table note — which tables/datasets it summarizes}}</p>
+      </div>
+      <!-- Lower result block: two figures rendered EQUAL height via .ttsrow -->
+      <div class="card grow">
+        <div class="subhead"><span class="dot b"></span>{{RESULT_B_LABEL}}</div>
+        <div class="ttsrow">
+          <figure class="fA">  <!-- wide-flat figure -->
+            <div class="imgwrap"><img src="img/{{FIG4_WIDE}}"></div>
+            <figcaption style="margin-top:0.3cqw;">{{caption, ~2 lines}}</figcaption>
+          </figure>
+          <figure class="fB">  <!-- near-square figure; keep caption the SAME #lines -->
+            <div class="imgwrap"><img src="img/{{FIG5_SQUARE}}"></div>
+            <figcaption style="margin-top:0.3cqw;">{{caption, ~2 lines}}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="takeaway">{{one-sentence takeaway, <b>key word</b> in accent}}</div>
+    <div>{{models / datasets tested}}</div>
+  </footer>
+
+</body>
+</html>

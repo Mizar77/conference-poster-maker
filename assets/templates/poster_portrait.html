@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!--
+  CONFERENCE POSTER — Portrait A0 / 36x48in, #BetterPoster hybrid.
+  Two render paths:
+
+  (A) Print-ready PDF (recommended for printing). The @page rule sets the
+      physical size. Render:
+        python scripts/render.py poster_portrait.html poster.pdf --pdf
+      (Default @page below is 36in x 48in. For A0 portrait use 841mm x 1189mm.)
+
+  (B) Preview PNG card (for virtual poster / thumbnail). 3:4 viewport:
+        python scripts/render.py poster_portrait.html poster.png --width 900 --height 1200 --scale 2
+
+  Layout: title banner -> [Methods sidebar | BIG central takeaway + key figure | Results sidebar]
+          -> footer with QR + references. Edit {{...}}.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  /* ---- PHYSICAL PAGE for PDF printing (change to your venue size) ---- */
+  @page { size: 36in 48in; margin: 0; }              /* NeurIPS 36x48 portrait */
+  /* For A0 portrait instead, use:  @page { size: 841mm 1189mm; margin:0; }   */
+
+  :root{
+    /* Palette: Academic Blue (swap from assets/palettes.md) */
+    --bg:#ffffff; --ink:#1f2937; --primary:#1d4ed8; --secondary:#0ea5e9;
+    --muted:#eef2ff; --accent:#f97316;
+    /* Type scale in vw-like units so it scales whether PDF(in) or PNG(px).
+       We use cqw (container query width) on .page for resolution independence. */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%}
+  body{font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  .page{
+    width:100%;min-height:100vh;container-type:inline-size;
+    display:flex;flex-direction:column;
+  }
+  /* font sizes as % of poster WIDTH (cqw) -> identical look at any output size */
+  .banner{background:var(--primary);color:#fff;padding:2.4cqw 3cqw}
+  .venue{font-size:1.4cqw;font-weight:600;letter-spacing:.15cqw;text-transform:uppercase;opacity:.9}
+  .banner h1{font-size:3.4cqw;font-weight:800;line-height:1.1;margin:.6cqw 0}
+  .authors{font-size:1.7cqw;font-weight:500;opacity:.95}
+  .affil{font-size:1.2cqw;font-weight:400;opacity:.85;margin-top:.3cqw}
+
+  .grid{flex:1;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:2cqw;padding:2.5cqw 3cqw}
+  .col{display:flex;flex-direction:column;gap:2cqw}
+  .block{background:#fff;border:0.18cqw solid var(--muted);border-radius:1.4cqw;padding:1.8cqw 2cqw}
+  .block h2{font-size:1.9cqw;font-weight:800;color:var(--primary);margin-bottom:.8cqw;
+    border-bottom:0.25cqw solid var(--secondary);padding-bottom:.5cqw}
+  .block p,.block li{font-size:1.35cqw;line-height:1.4;color:var(--ink)}
+  .block ul{padding-left:1.6cqw}
+  .figure{background:var(--muted);border-radius:1cqw;display:flex;align-items:center;
+    justify-content:center;font-size:1.2cqw;color:#64748b;min-height:14cqw;text-align:center;padding:1cqw}
+
+  /* center column: the BIG takeaway */
+  .takeaway{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;
+    border-radius:1.4cqw;padding:2.4cqw;text-align:center}
+  .takeaway .k{font-size:1.4cqw;font-weight:700;letter-spacing:.2cqw;text-transform:uppercase;opacity:.9}
+  .takeaway .v{font-size:3.2cqw;font-weight:900;line-height:1.12;margin-top:.6cqw}
+  .bignum{color:var(--accent);background:#fffaf0;border:0.25cqw solid var(--accent);
+    border-radius:1.4cqw;padding:1.6cqw;text-align:center}
+  .bignum .n{font-size:4.5cqw;font-weight:900;color:var(--accent);line-height:1}
+  .bignum .c{font-size:1.4cqw;font-weight:600;color:var(--ink);margin-top:.4cqw}
+
+  .footer{display:flex;align-items:center;gap:2cqw;background:var(--muted);
+    padding:1.8cqw 3cqw}
+  .qr{flex:0 0 auto;width:9cqw;height:9cqw;background:#fff;border:0.25cqw solid var(--ink);
+    border-radius:.8cqw;display:flex;align-items:center;justify-content:center;
+    font-size:1cqw;color:#64748b;text-align:center}
+  .footer .refs{font-size:1.05cqw;line-height:1.35;color:#475569}
+  .footer .refs b{color:var(--ink)}
+</style>
+</head>
+<body>
+  <div class="page">
+    <!-- TITLE BANNER -->
+    <div class="banner">
+      <div class="venue">{{NeurIPS 2026 · Poster #1234}}</div>
+      <h1>{{Your Paper Title — Clear, Specific, No Jargon}}</h1>
+      <div class="authors">{{Author One¹  ·  Author Two²  ·  Author Three¹}}</div>
+      <div class="affil">{{¹ Institution A   ² Institution B}}</div>
+    </div>
+
+    <!-- THREE COLUMNS -->
+    <div class="grid">
+      <!-- LEFT: motivation + method -->
+      <div class="col">
+        <div class="block">
+          <h2>Motivation</h2>
+          <p>{{Why does this problem matter? 1–2 sentences. State the gap.}}</p>
+        </div>
+        <div class="block">
+          <h2>Method</h2>
+          <ul>
+            <li>{{Key idea 1}}</li>
+            <li>{{Key idea 2}}</li>
+            <li>{{Key idea 3}}</li>
+          </ul>
+          <div class="figure" style="margin-top:1.2cqw">{{[ Method diagram — replace with &lt;img&gt; or inline SVG ]}}</div>
+        </div>
+      </div>
+
+      <!-- CENTER: the takeaway + key figure -->
+      <div class="col">
+        <div class="takeaway">
+          <div class="k">Main Finding</div>
+          <div class="v">{{One plain-language sentence stating what you proved / built.}}</div>
+        </div>
+        <div class="block" style="flex:1">
+          <h2>Key Result</h2>
+          <div class="figure" style="min-height:20cqw">{{[ Headline figure — replace with &lt;img&gt; or inline SVG/chart ]}}</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: results + conclusion -->
+      <div class="col">
+        <div class="bignum">
+          <div class="n">{{+12.3%}}</div>
+          <div class="c">{{improvement over prior SOTA on Benchmark X}}</div>
+        </div>
+        <div class="block">
+          <h2>Results</h2>
+          <ul>
+            <li>{{Result highlight 1}}</li>
+            <li>{{Result highlight 2}}</li>
+          </ul>
+          <div class="figure" style="margin-top:1.2cqw">{{[ Results table / plot ]}}</div>
+        </div>
+        <div class="block">
+          <h2>Conclusion</h2>
+          <p>{{What it means + one limitation / future direction.}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="qr">{{QR →<br>paper/code}}</div>
+      <div class="refs">
+        <b>References & Links</b><br>
+        {{[1] ... ; [2] ... · Code: github.com/you/repo · Contact: you@inst.edu}}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

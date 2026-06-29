@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+  TEASER / THUMBNAIL TEMPLATE — 16:9 (default 1200x675 CSS px).
+  Render:  python scripts/render.py teaser_16x9.html out.png --width 1200 --height 675 --scale 2
+  This is the "figure 1" / paper thumbnail: a single visual sentence
+  (input -> method -> result). Edit the {{...}} placeholders.
+
+  Body is exactly the viewport size with margin:0, so the screenshot has no
+  extra whitespace. Keep words FEW and BIG — it must survive the squint test.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    /* Palette: Indigo + Cyan (swap from assets/palettes.md) */
+    --bg:#ffffff; --ink:#111827; --primary:#4f46e5; --secondary:#06b6d4;
+    --muted:#eef2ff; --accent:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:675px}
+  body{
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+  }
+  .wrap{width:100%;height:100%;display:flex;flex-direction:column}
+  /* Top banner */
+  .banner{
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:#fff;padding:28px 40px;
+  }
+  .banner .venue{font-size:18px;font-weight:600;opacity:.9;letter-spacing:.5px;text-transform:uppercase}
+  .banner h1{font-size:40px;font-weight:800;line-height:1.12;margin-top:6px}
+  /* Pipeline row: input -> method -> result */
+  .pipeline{flex:1;display:flex;align-items:center;gap:18px;padding:30px 40px}
+  .stage{
+    flex:1;height:100%;border-radius:18px;border:2px solid var(--muted);
+    background:#fff;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:18px;text-align:center;
+  }
+  .stage .icon{font-size:64px;line-height:1;margin-bottom:12px}
+  .stage .label{font-size:15px;font-weight:700;color:var(--secondary);
+    text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .stage .desc{font-size:20px;font-weight:600;color:var(--ink);line-height:1.25}
+  .arrow{font-size:48px;color:var(--primary);font-weight:800;flex:0 0 auto}
+  /* result stage emphasized */
+  .stage.result{border-color:var(--accent);background:#fffaf0}
+  .stage.result .big{font-size:46px;font-weight:900;color:var(--accent);line-height:1}
+  .stage.result .desc{margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <div class="venue">{{VENUE 2026}}</div>
+      <h1>{{Paper Title Goes Here — Keep It Short}}</h1>
+    </div>
+    <div class="pipeline">
+      <div class="stage">
+        <div class="icon">📥</div>
+        <div class="label">Input</div>
+        <div class="desc">{{the problem / input}}</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stage">
+        <div class="icon">⚙️</div>
+        <div class="label">Method</div>
+        <div class="desc">{{your approach in 3-4 words}}</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stage result">
+        <div class="label">Result</div>
+        <div class="big">{{+12.3%}}</div>
+        <div class="desc">{{what improved}}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
